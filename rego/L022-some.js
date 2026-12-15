@@ -6,12 +6,16 @@
 // that leaf lands a `some` followed by `in` stays a parse error here.
 
 import { defineNode, defineSyntax } from '../core/registry.js';
+import { INFIX } from '../core/syntax.js';
+
+// A declared variable is a plain operand: no operator binds inside it, so none is read as one.
+const OPERAND = Math.max(...Object.values(INFIX).map((operator) => operator.power)) + 1;
 
 function parseSome(p, token) {
-  p.next();
+  if (p.peek() === token) p.next();
   const vars = [];
   for (;;) {
-    const term = p.parseTerm();
+    const term = p.parseTerm(OPERAND);
     if (term.kind !== 'Var') p.fail('expected variable');
     vars.push(term);
     if (!p.accept(',')) break;
