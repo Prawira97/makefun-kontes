@@ -79,12 +79,14 @@ function unifyLiteral(name, term) {
 function hoistBody(body, fresh) {
   for (let i = 0; i < body.length; i += 1) {
     const literal = body[i];
-    if (literal.kind === 'Expr' && isEqualCall(literal.term)) {
+    if (literal.kind === 'Expr' && literal.negated !== true && isEqualCall(literal.term)) {
       const added = [];
       literal.term.args = literal.term.args.map((arg) => {
         if (!isDynamic(arg) || !holdsVar(arg)) return arg;
         const name = fresh();
-        added.push(unifyLiteral(name, arg));
+        // OPA's rewriteDynamicsOne copies the expression's `with` modifiers onto the hoisted equality, so
+        // `x == input.xs[i] with input as …` evaluates the ref under the replaced document too.
+        added.push({ ...unifyLiteral(name, arg), with: literal.with });
         return { kind: 'Var', name, text: name };
       });
       if (added.length > 0) {
