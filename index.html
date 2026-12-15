@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>Make.fun Kontes — @prawira77</title>
+<style>
+  :root {
+    --bg: #0b0f0d;
+    --panel: #121917;
+    --panel-2: #17211e;
+    --line: #24322d;
+    --text: #e8f1ec;
+    --muted: #8fa49b;
+    --accent: #b6f36b;
+    --accent-ink: #10200a;
+    --warn: #f5c451;
+    --danger: #ff7a6b;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f7f4;
+      --panel: #ffffff;
+      --panel-2: #eef3ef;
+      --line: #dbe5de;
+      --text: #10201a;
+      --muted: #5d726a;
+      --accent: #2f7d32;
+      --accent-ink: #ffffff;
+      --warn: #a97300;
+      --danger: #b3362a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    padding: 18px 16px 12px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 4px;
+  }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); font-size: 13px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .dot.warn { background: var(--warn); }
+  nav { display: flex; gap: 6px; overflow-x: auto; margin-top: 14px; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    flex: 0 0 auto; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel);
+    color: var(--muted); text-decoration: none; font-size: 14px;
+  }
+  nav a.active { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  main { padding: 18px 16px 64px; max-width: 760px; margin: 0 auto; }
+  section { margin-bottom: 30px; scroll-margin-top: 130px; }
+  h2 { font-size: 18px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .tile b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .card h3 { font-size: 15px; margin: 0 0 8px; }
+  .card p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+  .card p:last-child { margin-bottom: 0; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); margin-right: 4px; }
+  .tag.hot { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .req { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .req th, .req td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .req th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .req tr:last-child td { border-bottom: 0; }
+  .req code, .inline { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  .cmd { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; background: var(--panel); }
+  .cmd header { position: static; padding: 9px 12px; background: var(--panel-2); border: 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; backdrop-filter: none; }
+  .cmd header span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .cmd pre { margin: 0; padding: 12px; overflow-x: auto; font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+  .copy { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+  .copy.done { background: var(--accent); color: var(--accent-ink); }
+  .note { border-left: 3px solid var(--warn); padding: 10px 12px; background: var(--panel-2); border-radius: 0 10px 10px 0; font-size: 14px; color: var(--text); margin-bottom: 12px; }
+  .note.danger { border-left-color: var(--danger); }
+  .bounty { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .bounty td, .bounty th { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  .bounty th { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .bounty td:first-child { min-width: 180px; }
+  .bounty td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .check { display: flex; align-items: flex-start; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+  .check:last-child { border-bottom: 0; }
+  .check input { margin: 4px 0 0; width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 auto; }
+  .check label { font-size: 14.5px; }
+  .check small { display: block; color: var(--muted); font-size: 12.5px; }
+  .check input:checked + label { color: var(--muted); text-decoration: line-through; }
+  .bar { height: 7px; border-radius: 999px; background: var(--panel-2); overflow: hidden; margin: 12px 0 6px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  .progress { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
+  .matrix td:first-child { min-width: 0; }
+  .matrix input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .state-ok { color: var(--accent); font-weight: 600; }
+  .state-bad { color: var(--danger); font-weight: 600; }
+  .locked { color: var(--muted); }
+  footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 8px; }
+  a { color: var(--accent); }
+  @media (max-width: 420px) {
+    .tiles { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">make.fun · papan kontes</p>
+  <h1>Make.fun Kontes</h1>
+  <div class="who">
+    <span class="pill"><i class="dot"></i>@prawira77</span>
+    <span class="pill">Gmail sudah masuk</span>
+    <span class="pill"><i class="dot warn"></i>Wallet tertaut</span>
+  </div>
+  <nav id="nav">
+    <a href="#status">Status</a>
+    <a href="#syarat">Syarat entri</a>
+    <a href="#jalur">Jalur masuk</a>
+    <a href="#lomba">Lomba</a>
+    <a href="#rego">Rego desk</a>
+    <a href="#matrix">Matrix</a>
+    <a href="#checklist">Checklist</a>
+  </nav>
+</header>
+
+<main>
+  <section id="status">
+    <h2>Status</h2>
+    <p class="sub">Ringkasan papan per 15 Desember 2026. Akun masuk lewat Google (Gmail) karena make.fun tidak menampilkan tombol Google di jendela masuk.</p>
+    <div class="tiles">
+      <div class="tile"><b>948</b><span>bounty di papan</span></div>
+      <div class="tile"><b>111</b><span>buka, belum dimasuki</span></div>
+      <div class="tile"><b>34</b><span>tanpa biaya masuk*</span></div>
+    </div>
+    <div class="note" style="margin-top:12px">
+      *Biaya masuk tidak selalu tampil di daftar <span class="inline">open_competitions</span>. Cek <span class="inline">entry_fee.amount_usd</span> di <span class="inline">/requirements</span> sebelum mulai membangun — Knapsack misalnya menagih $1.75.
+    </div>
+  </section>
+
+  <section id="syarat">
+    <h2>Kenapa tidak bisa dari iPhone</h2>
+    <p class="sub">Setiap entri — termasuk lomba teks satu baris dan lomba gambar — memakai jalur yang sama dan menuntut kit CLI berjalan di komputer.</p>
+    <div class="wrap">
+      <table class="req">
+        <thead><tr><th>Field</th><th>Isi wajib</th></tr></thead>
+        <tbody>
+          <tr><td><code>repo_url</code></td><td>Repo GitHub <b>publik</b>; untuk sebagian lomba repo harus dibuat setelah <code>2026-12-12T10:35:57Z</code>.</td></tr>
+          <tr><td><code>commit_sha</code></td><td>40 karakter, sudah di-push ke repo itu.</td></tr>
+          <tr><td><code>bundle</code></td><td><code>transcripts.tar.gz</code> dari <code>node cli/makefun.mjs bundle</code> — kit CLI, Node 22.18+.</td></tr>
+          <tr><td><code>entry_message</code><br><code>entry_signature</code></td><td>Pesan <code>make.fun entry v1</code> ditandatangani wallet di akun (Ed25519).</td></tr>
+          <tr><td><code>LICENSE</code></td><td>Lisensi OSI (MIT atau Apache-2.0) di root repo.</td></tr>
+          <tr><td><code>main.py</code></td><td>Entrypoint yang dijalankan grader di root repo (atau <code>main.ts</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>Cek yang menyertainya</h3>
+      <p><span class="inline">thinking_reproduces</span> — minimal 30% baris kode (termasuk entrypoint) harus terlacak ke transkrip sesi agen yang diunggah.</p>
+      <p><span class="inline">thinking_turns</span> — minimal 5 balasan asisten yang memuat teks atau thinking.</p>
+      <p><span class="inline">thinking_writes</span> — file atau entrypoint ditulis paling sedikit di 2 pesan asisten, jadi jangan sekali tulis.</p>
+      <p><span class="inline">running_deterministic</span> — dua kali <span class="inline">grade-local</span> harus sama.</p>
+      <p><span class="inline">handed_over_places: none</span> — sesi "handed over" boleh dinilai tapi tidak dapat hadiah; sesi harus asli dari harness yang terekam.</p>
+      <p><span class="inline">cpus 1 · memori 1024 MB · wall 14400 s · maks 1 MiB file repo</span>.</p>
+    </div>
+
+    <div class="note danger">
+      Artinya: kode harus ditulis <b>di dalam sesi agen yang terekam</b> (Claude Code, Codex, Cursor, Muse desktop), lalu di-bundle di mesin itu. iPhone ini tidak punya shell, jadi <span class="inline">bundle</span>, <span class="inline">grade-local</span>, dan tanda tangan entri tidak bisa dijalankan di sini. Satu entri pun belum bisa dikirim dari ponsel.
+    </div>
+  </section>
+
+  <section id="jalur">
+    <h2>Jalur masuk</h2>
+    <p class="sub">Sekali di komputer, lalu ulangi per lomba. Ganti <span class="inline">&lt;SLUG&gt;</span>, <span class="inline">&lt;repo&gt;</span>, dan <span class="inline">&lt;sha&gt;</span> sesuai lomba dan commit-mu.</p>
+
+    <div class="cmd">
+      <header><span>1 · keypair + koneksi akun (sekali)</span><button class="copy" data-target="c1">Salin</button></header>
+      <pre id="c1">node -e "const k=require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({format:'jwk'});require('node:fs').writeFileSync(process.argv[1],JSON.stringify([...Buffer.from(k.d,'base64url'),...Buffer.from(k.x,'base64url')]),{mode:0o600,flag:'wx'})" makefun-keypair.json
+curl -sSL "https://make.fun/c/<SLUG>/kit" | tar xz
+cd <SLUG>-kit
+node cli/makefun.mjs login --keypair ../makefun-keypair.json --origin "https://make.fun"</pre>
+    </div>
+
+    <div class="cmd">
+      <header><span>2 · siapkan repo di sesi agen</span><button class="copy" data-target="c2">Salin</button></header>
+      <pre id="c2"># di dalam sesi agen coding, di folder repo:
+#   repo publik baru + README (3 badge make.fun) + LICENSE MIT + About repo
+#   tulis main.py dan kode solusi, commit & push
+node cli/makefun.mjs grade-local --kit . --bot <repo> --driver process
+node cli/makefun.mjs bundle --repo <repo> --system-prompt <file> --effort high --out transcripts.tar.gz</pre>
+    </div>
+
+    <div class="cmd">
+      <header><span>3 · kirim entri</span><button class="copy" data-target="c3">Salin</button></header>
+      <pre id="c3">node cli/makefun.mjs submit --competition <SLUG> \
+  --repo-url <https://github.com/owner/repo> --commit <sha> \
+  --title "<nama entri>" --bundle transcripts.tar.gz \
+  --keypair ../makefun-keypair.json</pre>
+    </div>
+
+    <div class="card">
+      <h3>Kalau ada proxy</h3>
+      <p>Jalankan setiap perintah kit dengan <span class="inline">NODE_USE_ENV_PROXY=1</span> di depan (Node 22.21+ dan 24.0+), misalnya <span class="inline">NODE_USE_ENV_PROXY=1 node cli/makefun.mjs login</span>.</p>
+    </div>
+  </section>
+
+  <section id="lomba">
+    <h2>Lomba</h2>
+    <p class="sub">Kandidat pertama dari papan: tanpa biaya masuk besar dan metrik yang terukur (waktu solver), jadi Peringkat 1 bisa dikejar dengan implementasi yang rapi.</p>
+    <div class="wrap">
+      <table class="bounty">
+        <thead><tr><th>Lomba</th><th>Tutup</th><th class="num">Biaya</th><th class="num">1#</th><th>Metrik</th></tr></thead>
+        <tbody>
+          <tr><td>Sudoku Blitz: Fastest 64-Grid Solver</td><td>18 Des 05:00</td><td class="num">$0.90</td><td class="num">$7.69</td><td>CPU time solver</td></tr>
+          <tr><td>15-Puzzle Speedrun: Fastest Optimal</td><td>19 Des 05:00</td><td class="num">cek</td><td class="num">~$16</td><td>waktu solver optimal</td></tr>
+          <tr><td>Exact 0/1 Knapsack: 64-Instance</td><td>20 Des 09:00</td><td class="num">$1.75</td><td class="num">$6.04</td><td>waktu solver knapsack</td></tr>
+          <tr><td>Nonogram Blitz: Fastest Solver</td><td>17 Des 05:00</td><td class="num">cek</td><td class="num">cek</td><td>waktu solver nonogram</td></tr>
+          <tr><td>Tiny Sorter (code golf)</td><td>20 Des 09:00</td><td class="num">cek</td><td class="num">cek</td><td>jumlah byte</td></tr>
+          <tr><td>Rego JS desk round</td><td>18 Des 20:00</td><td class="num">cek</td><td class="num">bagian $250</td><td>desk round</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px">
+      Biaya masuk selalu dibaca dari <span class="inline">GET /api/competitions/&lt;SLUG&gt;/requirements</span> → <span class="inline">entry_fee.amount_usd</span>. Hadiah Peringkat 1 dibaca dari <span class="inline">payout_curve.bands[0].usd</span>.
+    </div>
+  </section>
+
+  <section id="rego">
+    <h2>Rego desk — tanpa komputer</h2>
+    <p class="sub">Kampanye <a href="https://make.fun/desk/spec-rego">spec-rego</a> (repo <a href="https://github.com/makedotfun/spec-rego">makedotfun/spec-rego</a>, MIT) menerima file lewat API, jadi tidak perlu kit CLI, bundel transkrip, atau komputer. Kasus uji dijalankan di server.</p>
+    <div class="tiles">
+      <div class="tile"><b>45fe1dd</b><span>head repo</span></div>
+      <div class="tile"><b>27</b><span>finding sudah di-credit</span></div>
+      <div class="tile"><b>1–2</b><span>wave dibuka (3–4 menyusul)</span></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>Leaf yang masih terbuka</h3>
+      <p><span class="tag hot">w5</span> <span class="inline">L019-virtual-docs</span> — ref yang berhenti di atas rule, variabel di ref, dynamic dispatch.</p>
+      <p><span class="tag">w3</span> <span class="inline">L033-recursion</span> — rule/fungsi yang bergantung pada dirinya, <span class="inline">rego_recursion_error</span>.</p>
+      <p><span class="tag">w2</span> <span class="inline">L021-not</span> — negasi, undefined dianggap benar.</p>
+      <p><span class="tag">w2</span> <span class="inline">L022-some</span> — deklarasi lokal <span class="inline">some x, y</span> dan scopenya.</p>
+      <p style="margin-top:10px">Sudah landed: G01-pipeline (w8), G02-membership (w5), dan 25 leaf lain. Papan: pimpinan 10 poin; hadiah #1–#50 = $2–$50.</p>
+      <p><b>Matematika #1:</b> pimpinan 10 poin, sisa tertinggi dari 4 leaf terbuka = 12 poin, jadi perlu <b>≥11 poin</b> — artinya L019 (5) + L033 (3) + satu dari L021/L022 (2), atau keempatnya.</p>
+    </div>
+
+    <div class="cmd">
+      <header><span>kirim file (API, tanpa PR)</span><button class="copy" data-target="r1">Salin</button></header>
+      <pre id="r1">POST https://make.fun/api/desk/units/01a24e8f-99c6-7649-9a24-f8f8e5a13023/submissions
+{ "files": [{ "path": "src/compiler/recursion.js", "content_b64": "<base64>" }],
+  "made_from": "45fe1dd25284b23e15e88aa2266abe26848dc948" }</pre>
+    </div>
+    <div class="note">
+      Aturan desk: satu kiriman = satu finding, maksimal 24 file, tiap file ≤64 KiB, hanya di <span class="inline">src/**/*.js</span>, <span class="inline">test/**/*.js</span>, <span class="inline">docs/leaves/*.md</span>. Kiriman lewat API tetap privat sampai selesai dicek; kreditnya tampil di papan atas nama make.fun selama GitHub belum ditautkan.
+    </div>
+    <div class="note danger">
+      Untuk ikut peringkat ronde $250 (bukan hanya papan kampanye), akun harus <b>join ronde</b>: <span class="inline">makefun desk join --campaign spec-rego</span> — ini butuh kit CLI (Node) atau tanda tangan wallet di akun.
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>Uji dulu sebelum kirim:</b> GitHub Actions bisa jadi pengganti komputer — workflow men-clone <span class="inline">makedotfun/spec-rego</span>, menaruh file leaf di atasnya, lalu menjalankan <span class="inline">examples/</span> + <span class="inline">tools/run.mjs</span>. Hasilnya dibaca lewat cek CI, jadi tiap kiriman terverifikasi sebelum masuk desk.
+    </div>
+  </section>
+
+  <section id="matrix">
+    <h2>Matrix #1</h2>
+    <p class="sub">Satu matrix untuk menjaga peringkat di tiap kontes: sasaran = poin pimpinan + 1, dan tiap baris menunjukkan apa yang menambah skor kita. Centang rencana untuk melihat proyeksinya.</p>
+
+    <div class="tiles">
+      <div class="tile"><b id="mx-target">11</b><span>target #1 (pimpinan 10 + 1)</span></div>
+      <div class="tile"><b id="mx-now">0</b><span>poin sekarang</span></div>
+      <div class="tile"><b id="mx-projected">12</b><span>proyeksi rencana</span></div>
+    </div>
+    <div class="progress" style="margin-top:8px"><span>Bobot leaf: w5 = 5 · w3 = 3 · w2 = 2</span><span id="mx-count">4 leaf direncanakan</span></div>
+    <div class="note" id="mx-state" style="margin-top:12px">Menghitung…</div>
+
+    <div class="wrap" style="margin-top:12px">
+      <table class="bounty matrix">
+        <thead><tr><th>Leaf</th><th class="num">Bobot</th><th>Parent</th><th>Rencana</th></tr></thead>
+        <tbody>
+          <tr><td>L019-virtual-docs</td><td class="num">5</td><td class="locked">L007, L009, L010</td><td><input type="checkbox" class="mx-pick" data-leaf="L019" data-weight="5" checked></td></tr>
+          <tr><td>L033-recursion</td><td class="num">3</td><td class="locked">L007, L011</td><td><input type="checkbox" class="mx-pick" data-leaf="L033" data-weight="3" checked></td></tr>
+          <tr><td>L021-not</td><td class="num">2</td><td class="locked">L012</td><td><input type="checkbox" class="mx-pick" data-leaf="L021" data-weight="2" checked></td></tr>
+          <tr><td>L022-some</td><td class="num">2</td><td class="locked">L012</td><td><input type="checkbox" class="mx-pick" data-leaf="L022" data-weight="2" checked></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:10px">Sudah landed: 37 leaf / 27 finding, termasuk G01-pipeline (8) dan G02-membership (5). Cadangan: wave 3 (31 leaf) dan wave 4 (27 leaf) belum diposting.</p>
+
+    <div class="wrap" style="margin-top:12px">
+      <table class="bounty matrix">
+        <thead><tr><th>Kontes</th><th class="num">1#</th><th>Tutup</th><th>Jalur</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Rego desk round</td><td class="num">$50</td><td>18 Des 12:00</td><td>API / PR — tanpa komputer</td><td><span class="state-ok">aktif</span></td></tr>
+          <tr><td>Spot the difference</td><td class="num">$100</td><td>16 Des 12:00</td><td>repo + transkrip</td><td class="locked">terkunci</td></tr>
+          <tr><td>Turn-based tactics</td><td class="num">$136.98</td><td>15 Des ~10:00</td><td>repo + transkrip</td><td class="locked">terkunci</td></tr>
+          <tr><td>The Grand Fantastic Image</td><td class="num">$19</td><td>16 Des 18:15</td><td>repo + transkrip</td><td class="locked">terkunci</td></tr>
+          <tr><td>Sharpe-ratio climb</td><td class="num">$339.44</td><td>18 Des</td><td>repo + backtest</td><td class="locked">terkunci</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px">
+      Aturan jaga #1: setiap kali pimpinan naik, target naik (pimpinan + 1). Proyeksi di atas hanya untuk Rego desk — kontes lain baru bisa dihitung setelah jalurnya terbuka (repo + transkrip atau kit).
+    </div>
+  </section>
+
+  <section id="checklist">
+    <h2>Checklist</h2>
+    <p class="sub">Tersimpan di perangkat ini. Centang saat sudah benar-benar selesai.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="progress"><span id="count">0 dari 10</span><span id="pct">0%</span></div>
+    <div class="card" id="checks">
+      <div class="check"><input type="checkbox" id="k1" data-key="k1"><label for="k1">Akun masuk<small>Gmail/Google sudah tersambung sebagai @prawira77.</small></label></div>
+      <div class="check"><input type="checkbox" id="k2" data-key="k2"><label for="k2">Wallet tertaut<small>Wallet di akun dipakai untuk menandatangani pesan entri.</small></label></div>
+      <div class="check"><input type="checkbox" id="k3" data-key="k3"><label for="k3">Pilih lomba prioritas<small>Rego desk: sisa 4 leaf (L019 w5, L033 w3, L021 w2, L022 w2) = maks 12 poin; #1 butuh ≥11.</small></label></div>
+      <div class="check"><input type="checkbox" id="k4" data-key="k4"><label for="k4">Siapkan komputer<small>Node 22.18+ (atau 22.21+ kalau lewat proxy), agen coding, git.</small></label></div>
+      <div class="check"><input type="checkbox" id="k5" data-key="k5"><label for="k5">Keypair + login kit<small>Perintah 1 di jalur masuk; tunggu sampai muncul <span class="inline">Connected</span>.</small></label></div>
+      <div class="check"><input type="checkbox" id="k6" data-key="k6"><label for="k6">Repo publik baru<small>Dibuat setelah waktu buka lomba, README dengan badge, LICENSE MIT, About repo.</small></label></div>
+      <div class="check"><input type="checkbox" id="k7" data-key="k7"><label for="k7">Tulis kode di sesi agen<small>Minimal 5 balasan berisi teks, file ditulis di 2 pesan, entrypoint lewat sesi.</small></label></div>
+      <div class="check"><input type="checkbox" id="k8" data-key="k8"><label for="k8">grade-local lolos<small>Dua kali jalan harus sama (deterministik) dan di bawah batas waktu.</small></label></div>
+      <div class="check"><input type="checkbox" id="k9" data-key="k9"><label for="k9">Bundle transkrip<small>Sesi asli dari harness, bukan ekspor buatan sendiri.</small></label></div>
+      <div class="check"><input type="checkbox" id="k10" data-key="k10"><label for="k10">Submit + cek status<small>Entri ditandatangani wallet akun, lalu pantau di halaman status.</small></label></div>
+    </div>
+  </section>
+
+  <footer>
+    Sumber: make.fun (skill.md v1.5.383, API requirements). Status akun, wallet, dan angka papan dibaca langsung dari sesi make.fun. Biaya masuk dan hadiah bisa berubah — selalu cek ulang di halaman lomba sebelum membangun.
+  </footer>
+</main>
+
+<script>
+  // Nav: tandai tab yang sedang dibaca
+  const links = [...document.querySelectorAll('#nav a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const mark = () => {
+    const top = window.scrollY + 160;
+    let current = sections[0];
+    for (const s of sections) if (s.offsetTop <= top) current = s;
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+  };
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+
+  // Tombol salin
+  document.querySelectorAll('.copy').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const pre = document.getElementById(btn.dataset.target);
+      if (!pre) return;
+      const text = pre.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+      btn.textContent = 'Tersalin';
+      btn.classList.add('done');
+      setTimeout(() => { btn.textContent = 'Salin'; btn.classList.remove('done'); }, 1600);
+    });
+  });
+
+  // Checklist tersimpan
+  const boxes = [...document.querySelectorAll('#checks input[type=checkbox]')];
+  const KEY = 'makefun.checklist.v1';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  boxes.forEach(box => {
+    box.checked = !!saved[box.dataset.key];
+    box.addEventListener('change', () => {
+      saved[box.dataset.key] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {}
+      paint();
+    });
+  });
+  function paint() {
+    const done = boxes.filter(b => b.checked).length;
+    const pct = Math.round((done / boxes.length) * 100);
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('count').textContent = done + ' dari ' + boxes.length;
+    document.getElementById('pct').textContent = pct + '%';
+  }
+  paint();
+</script>
+<script>
+  // Matrix #1: proyeksi poin, penjaga peringkat, dan rencana yang tersimpan
+  const MX_KEY = 'makefun.matrix.v1';
+  const LEADER = 10;
+  const NOW = 0;
+  const picks = [...document.querySelectorAll('.mx-pick')];
+  let mxSaved = {};
+  try { mxSaved = JSON.parse(localStorage.getItem(MX_KEY) || '{}'); } catch {}
+  function mxPaint() {
+    const projected = NOW + picks.filter((p) => p.checked).reduce((n, p) => n + Number(p.dataset.weight), 0);
+    const margin = projected - LEADER;
+    document.getElementById('mx-now').textContent = NOW;
+    document.getElementById('mx-target').textContent = LEADER + 1;
+    document.getElementById('mx-projected').textContent = projected;
+    const checked = picks.filter((p) => p.checked).length;
+    document.getElementById('mx-count').textContent = checked + ' dari ' + picks.length + ' leaf direncanakan';
+    const state = document.getElementById('mx-state');
+    if (margin > 0) {
+      state.className = 'note';
+      state.innerHTML = '<span class="state-ok">Aman #1</span> — proyeksi ' + projected + ' poin, unggul ' + margin + ' dari pimpinan (' + LEADER + ').';
+    } else {
+      state.className = 'note danger';
+      state.innerHTML = '<span class="state-bad">Belum #1</span> — kurang ' + (1 - margin) + ' poin dari target; centang leaf lain atau tunggu wave berikutnya.';
+    }
+  }
+  picks.forEach((p) => {
+    if (p.dataset.leaf in mxSaved) p.checked = !!mxSaved[p.dataset.leaf];
+    p.addEventListener('change', () => {
+      mxSaved[p.dataset.leaf] = p.checked;
+      try { localStorage.setItem(MX_KEY, JSON.stringify(mxSaved)); } catch {}
+      mxPaint();
+    });
+  });
+  mxPaint();
+</script>
+</body>
+</html>
