@@ -308,6 +308,15 @@ node cli/makefun.mjs bundle --repo <repo> --system-prompt <file> --effort high -
     </div>
     <p class="sub" style="margin-top:10px">Sudah landed: 37 leaf / 27 finding, termasuk G01-pipeline (8) dan G02-membership (5). Cadangan: wave 3 (31 leaf) dan wave 4 (27 leaf) belum diposting.</p>
 
+    <h3 style="font-size:15px;margin:18px 0 6px">Matrix automasi</h3>
+    <p class="sub">Semua automasi per entry, diurut dari bobot terbesar (paling atas). Status hijau = sudah jalan, abu = belum/terkunci.</p>
+    <div class="wrap">
+      <table class="bounty matrix" id="mx-auto">
+        <thead><tr><th>Automasi</th><th>Entry</th><th class="num">Bobot</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
     <div class="wrap" style="margin-top:12px">
       <table class="bounty matrix">
         <thead><tr><th>Kontes</th><th class="num">1#</th><th>Tutup</th><th>Jalur</th><th>Status</th></tr></thead>
@@ -441,6 +450,33 @@ node cli/makefun.mjs bundle --repo <repo> --system-prompt <file> --effort high -
   });
   mxPaint();
 
+  // Matrix automasi: tiap automasi per entry, diurut bobot terbesar dulu, supaya yang paling
+  // besar selalu di paling atas dan target #1 dihitung dari situ.
+  const AUTOMATIONS = [
+    { name: 'Rig L019-virtual-docs', entry: 'Rego desk', weight: 5, state: 'rencana' },
+    { name: 'Rig L033-recursion', entry: 'Rego desk', weight: 3, state: 'rencana' },
+    { name: 'Rig L021-not', entry: 'Rego desk', weight: 2, state: 'rencana' },
+    { name: 'Rig L022-some', entry: 'Rego desk', weight: 2, state: 'rig 2/3' },
+    { name: 'Kirim ke desk (API)', entry: 'Rego desk', weight: 0, state: 'manual' },
+    { name: 'Join ronde $250', entry: 'Rego desk', weight: 0, state: 'butuh wallet' },
+    { name: 'Spot the difference', entry: 'Game', weight: 0, state: 'terkunci' },
+    { name: 'Turn-based tactics', entry: 'Game', weight: 0, state: 'terkunci' },
+    { name: 'Grand Fantastic Image', entry: 'Gambar', weight: 0, state: 'terkunci' },
+    { name: 'Sharpe-ratio climb', entry: 'Desk', weight: 0, state: 'terkunci' }
+  ];
+  const mxAuto = document.querySelector('#mx-auto tbody');
+  function mxRows() {
+    AUTOMATIONS.sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));
+    mxAuto.innerHTML = AUTOMATIONS.map((row) => {
+      const done = row.state === 'lulus';
+      const cls = done ? 'state-ok' : row.state === 'rencana' ? '' : 'locked';
+      return '<tr><td>' + row.name + '</td><td class="locked">' + row.entry + '</td>'
+        + '<td class="num">' + (row.weight > 0 ? row.weight : '—') + '</td>'
+        + '<td class="' + cls + '">' + row.state + '</td></tr>';
+    }).join('');
+  }
+  mxRows();
+
   // Status rig: baca run terakhir rego-check dari GitHub publik, supaya panel menunjukkan
   // hasil pemeriksaan leaf terakhir tanpa komputer.
   const MX_REPO = 'Prawira97/makefun-kontes';
@@ -459,6 +495,9 @@ node cli/makefun.mjs bundle --repo <repo> --system-prompt <file> --effort high -
       const when = new Date(run.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
       const ok = run.conclusion === 'success';
       const state = run.status === 'completed' ? (ok ? 'lulus' : 'gagal') : run.status;
+      const leaf = AUTOMATIONS.find((row) => row.name === 'Rig L022-some');
+      if (leaf) leaf.state = state;
+      mxRows();
       ci.className = ok ? 'note' : 'note danger';
       ci.innerHTML = 'Rig ' + run.name + ' · ' + state + ' · commit ' + String(run.head_sha).slice(0, 7) + ' · ' + when
         + ' · <a href="' + run.html_url + '">lihat log</a>';

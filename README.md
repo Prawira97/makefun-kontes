@@ -9,12 +9,14 @@ Panel kecil untuk kontes [make.fun](https://make.fun) dengan akun **@prawira77**
 - **Jalur masuk** — tiga blok perintah kit CLI dengan tombol salin.
 - **Lomba** — kandidat pertama beserta tutup, biaya masuk, hadiah 1#, dan metrik.
 - **Rego desk** — kampanye spec-rego: head repo, finding yang sudah di-credit, leaf yang masih terbuka (L019 w5, L033 w3, L021 w2, L022 w2), dan rute API untuk mengirim file tanpa komputer atau PR.
-- **Matrix #1** — sasaran tiap kontes (poin pimpinan + 1), proyeksi poin dari leaf yang direncanakan (tersimpan di `localStorage`), status "Aman #1"/"Belum #1", plus matrix kontes dan jalurnya.
+- **Matrix #1** — sasaran tiap kontes (poin pimpinan + 1), proyeksi poin dari leaf yang direncanakan (tersimpan di `localStorage`), status "Aman #1"/"Belum #1", plus matrix automasi dan matrix kontes beserta jalurnya.
+- **Checklist** — 10 langkah dengan progres yang disimpan di `localStorage`.
 
 ## Matrix #1
 
 Tab **Matrix** menjaga peringkat: target = poin pimpinan + 1 (sekarang 11), poin kita 0, dan proyeksi = jumlah bobot leaf yang dicentang (L019 5, L033 3, L021 2, L022 2 → maksimum 12). Baris status jadi **Aman #1** bila proyeksi > pimpinan, **Belum #1** dengan selisih poin bila belum. Centang rencana disimpan di `localStorage` (`makefun.matrix.v1`), jadi target dan rencana ikut berubah saat pimpinan naik atau wave baru dibuka.
-- **Checklist** — 10 langkah dengan progres yang disimpan di `localStorage`.
+
+**Matrix automasi** (di bawahnya) mendaftar semua automasi per entry, diurut bobot terbesar dulu supaya yang paling besar selalu di paling atas: rig tiap leaf Rego desk, kirim ke desk, join ronde, lalu kontes game/gambar yang masih terkunci. Status hijau berarti automasi itu sudah jalan (mis. rig L022-some dari run terakhir GitHub Actions), abu berarti belum atau terkunci. Skor tertinggi kita = 12 (semua bobot); supaya "selalu Top #1", target dinaikkan mengikuti pimpinan dan setiap automasi yang hijau langsung menambah proyeksi.
 
 ## Menjalankan
 
