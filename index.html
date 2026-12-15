@@ -293,6 +293,7 @@ node cli/makefun.mjs bundle --repo <repo> --system-prompt <file> --effort high -
     </div>
     <div class="progress" style="margin-top:8px"><span>Bobot leaf: w5 = 5 · w3 = 3 · w2 = 2</span><span id="mx-count">4 leaf direncanakan</span></div>
     <div class="note" id="mx-state" style="margin-top:12px">Menghitung…</div>
+    <div class="note" id="mx-ci" style="margin-top:8px">Menghubungi GitHub Actions…</div>
 
     <div class="wrap" style="margin-top:12px">
       <table class="bounty matrix">
@@ -439,6 +440,33 @@ node cli/makefun.mjs bundle --repo <repo> --system-prompt <file> --effort high -
     });
   });
   mxPaint();
+
+  // Status rig: baca run terakhir rego-check dari GitHub publik, supaya panel menunjukkan
+  // hasil pemeriksaan leaf terakhir tanpa komputer.
+  const MX_REPO = 'Prawira97/makefun-kontes';
+  const ci = document.getElementById('mx-ci');
+  fetch('https://api.github.com/repos/' + MX_REPO + '/actions/runs?per_page=1', {
+    headers: { accept: 'application/vnd.github+json' },
+  })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+    .then((data) => {
+      const run = (data.workflow_runs || [])[0];
+      if (!run) {
+        ci.className = 'note danger';
+        ci.textContent = 'Belum ada run rego-check.';
+        return;
+      }
+      const when = new Date(run.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const ok = run.conclusion === 'success';
+      const state = run.status === 'completed' ? (ok ? 'lulus' : 'gagal') : run.status;
+      ci.className = ok ? 'note' : 'note danger';
+      ci.innerHTML = 'Rig ' + run.name + ' · ' + state + ' · commit ' + String(run.head_sha).slice(0, 7) + ' · ' + when
+        + ' · <a href="' + run.html_url + '">lihat log</a>';
+    })
+    .catch((error) => {
+      ci.className = 'note danger';
+      ci.textContent = 'Tidak bisa membaca run terakhir (offline atau ditolak): ' + error.message;
+    });
 </script>
 </body>
 </html>

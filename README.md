@@ -20,6 +20,14 @@ Tab **Matrix** menjaga peringkat: target = poin pimpinan + 1 (sekarang 11), poin
 
 Situs statis: `index.html` di root, tanpa build step dan tanpa dependensi.
 
+## Rig otomatis (agent di GitHub Actions)
+
+Repo publik: https://github.com/Prawira97/makefun-kontes — workflow **rego-check** bekerja sebagai agen kecil: checkout upstream `makedotfun/spec-rego` (head `45fe1dd`), taruh `rego/<leaf>.js` menggantikan file leaf itu, lalu jalankan `tools/rego-check.mjs <upstream> <leaf>` yang menjalankan `examples/<leaf>.json` dan membandingkan hasilnya dengan jawaban rumah.
+
+Setiap push ke `rego/` menjalankan rig ini; panel (**Matrix**) membaca run terakhir lewat API publik dan menampilkan lulus/gagal + tautan log. Status sekarang: L022-some — run 1 `rego_parse_error` (diperbaiki: `some` sudah dikonsumsi core, variabel dibaca sebagai operand), run 2 **2 dari 3 lulus**; yang tersisa `L022-some.ex2` ("ir/fixpoint key/value": `some foo` lalu `foo == input.foos[foo]` harus menghasilkan `x = 1`).
+
+Yang belum otomatis: pengiriman ke desk (`POST /api/desk/units/01a24e8f…/submissions`) memakai sesi browser @prawira77, bukan API key, jadi kirimannya tetap satu langkah manual dari panel/browser setelah rig hijau.
+
 ## Catatan
 
 Biaya masuk, hadiah, dan cek bisa berubah; selalu baca ulang `GET /api/competitions/<slug>/requirements` sebelum membangun entri.
