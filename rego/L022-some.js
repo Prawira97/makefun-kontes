@@ -1,35 +1,34 @@
 // L022-some: `some x, y`: declared locals and their scope (DESIGN.md "Leaves").
 //
-// OPA reads `some` in a body or a query: each name a variable, the locals stage renames it apart from
-// every other name (`src/lang/assign/locals.js`, landed with L012-assign) and the body holds whatever
-// the rest of it holds, so the literal itself binds nothing. `some x in xs` is L024-some-in's, and until
-// that leaf lands a `some` followed by `in` stays a parse error here.
+// OPA reads `some` in a body or a query: each name a variable, the locals stage renames it apart from every
+// other name (`src/lang/assign/locals.js`, landed with L012-assign) and the body holds whatever the rest of it
+// holds, so the literal binds nothing by itself. `some x in xs` hands over to L024-some-in's entry
+// (`src/lang/some-in.js`, landed) when `in` follows the variables.
 //
-// OPA's module compiler also rewrites every `==` of a module to `=` after safety checked it
-// (`rewriteEquals` in `ast/compile.go`), so `some x; x == input.xs[x]` unifies x with each element and
-// the equality then holds where both sides agree. A query keeps `==` as a comparison, as OPA's query
-// compiler does.
+// OPA's `rewriteDynamics` hoists a ref inside a call into a local unification ahead of the literal, so
+// `some foo; foo == input.foos[foo]` evaluates `input.foos[foo]` first, which binds `foo` to each key, and
+// the comparison then holds where both sides agree. A query keeps `==` a comparison, as OPA's query compiler
+// does.
 
 import { afterStages } from '../core/compile.js';
 import { walk } from '../core/ast-walk.js';
-import { defineNode, defineSyntax } from '../core/registry.js';
-import { INFIX } from '../core/syntax.js';
-
-// A declared variable is a plain operand: no operator binds inside it, so none is read as one.
-const OPERAND = Math.max(...Object.values(INFIX).map((operator) => operator.power)) + 1;
+import { defineNode, defineSyntax, syntaxOf } from '../core/registry.js';
+import { TERM_POWER, UNIFY } from '../core/syntax.js';
 
 function parseSome(p, token) {
   if (p.peek() === token) p.next();
   const vars = [];
   for (;;) {
-    const term = p.parseTerm(OPERAND);
+    const term = p.parseTerm(TERM_POWER);
     if (term.kind !== 'Var') p.fail('expected variable');
     vars.push(term);
     if (!p.accept(',')) break;
   }
-  // `some x, y in xs` hands over to L024-some-in's entry; until it lands, the `in` stays behind for
-  // the parser core, which refuses it as a stray token.
-  if (p.at('in')) p.fail('unexpected keyword in');
+  if (p.at('in')) {
+    const parse = syntaxOf('literal', 'some in');
+    if (parse === undefined) p.fail('unexpected keyword in');
+    return parse(p, token, vars);
+  }
   return { kind: 'Some', text: p.text(token), vars, negated: false, with: [] };
 }
 
@@ -40,19 +39,84 @@ function* evalSome(node, env) {
 defineSyntax('literal', 'some', parseSome);
 defineNode('Some', evalSome);
 
-// OPA's rewriteEquals: every `==` (the builtin `equal`) a module holds becomes a unification (`eq`).
-const isEquality = (node) => node.kind === 'Call' && node.infix === '=='
-  && node.args.length === 2 && node.target?.kind === 'builtin' && node.target.name === 'equal';
+const isEqualCall = (term) => term?.kind === 'Call' && term.target?.kind === 'builtin'
+  && term.target.name === 'equal' && term.args.length === 2;
 
-function rewriteEquals(program) {
-  walk(program.modules, (node) => {
-    if (isEquality(node)) {
-      node.infix = '=';
-      node.fn = { kind: 'Ref', text: 'eq', head: { kind: 'Var', name: 'eq', text: 'eq' }, path: [] };
-      node.target = { kind: 'builtin', name: 'eq' };
+function holdsVar(term) {
+  let found = false;
+  walk([term], (node) => {
+    if (node.kind === 'Var') {
+      found = true;
+      return false;
     }
     return true;
   });
+  return found;
 }
 
-afterStages(rewriteEquals);
+function unifyLiteral(name, term) {
+  return {
+    kind: 'Expr',
+    text: '',
+    negated: false,
+    with: [],
+    term: {
+      kind: 'Call',
+      text: '',
+      fn: { kind: 'Ref', text: UNIFY, head: { kind: 'Var', name: UNIFY, text: UNIFY }, path: [] },
+      args: [{ kind: 'Var', name, text: name }, term],
+      target: { kind: 'builtin', name: UNIFY },
+      infix: '=',
+    },
+  };
+}
+
+function hoistBody(body, fresh) {
+  for (let i = 0; i < body.length; i += 1) {
+    const literal = body[i];
+    if (literal.kind === 'Expr' && isEqualCall(literal.term)) {
+      const added = [];
+      literal.term.args = literal.term.args.map((arg) => {
+        if (!holdsVar(arg)) return arg;
+        const name = fresh();
+        added.push(unifyLiteral(name, arg));
+        return { kind: 'Var', name, text: name };
+      });
+      if (added.length > 0) {
+        body.splice(i, 0, ...added);
+        i += added.length;
+      }
+    } else if (literal.kind === 'And' || literal.kind === 'Or') {
+      hoistBody(literal.left, fresh);
+      hoistBody(literal.right, fresh);
+    } else if (literal.kind === 'Every') {
+      hoistBody(literal.body, fresh);
+    }
+  }
+}
+
+function rewriteDynamics(program) {
+  const used = new Set();
+  walk([...program.modules, ...program.query], (node) => {
+    if (node.kind === 'Var') used.add(node.name);
+    return true;
+  });
+  let next = 0;
+  const fresh = () => {
+    let name;
+    do {
+      name = `__localh${next}__`;
+      next += 1;
+    } while (used.has(name));
+    used.add(name);
+    return name;
+  };
+  for (const module of program.modules) {
+    for (const rule of module.rules) {
+      for (let link = rule; link !== null && link !== undefined; link = link.else) hoistBody(link.body, fresh);
+    }
+  }
+  hoistBody(program.query, fresh);
+}
+
+afterStages(rewriteDynamics);
