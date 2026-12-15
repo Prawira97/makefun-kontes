@@ -54,6 +54,11 @@ function holdsVar(term) {
   return found;
 }
 
+// A ref or a comprehension is evaluated before the call around it, as OPA's rewriteDynamics hoists it; a
+// variable or a scalar is left where it stands.
+const isDynamic = (term) => term.kind === 'Ref' || term.kind === 'ArrayCompr' || term.kind === 'SetCompr'
+  || term.kind === 'ObjectCompr' || term.kind === 'Template';
+
 function unifyLiteral(name, term) {
   return {
     kind: 'Expr',
@@ -77,7 +82,7 @@ function hoistBody(body, fresh) {
     if (literal.kind === 'Expr' && isEqualCall(literal.term)) {
       const added = [];
       literal.term.args = literal.term.args.map((arg) => {
-        if (!holdsVar(arg)) return arg;
+        if (!isDynamic(arg) || !holdsVar(arg)) return arg;
         const name = fresh();
         added.push(unifyLiteral(name, arg));
         return { kind: 'Var', name, text: name };
