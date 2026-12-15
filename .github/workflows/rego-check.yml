@@ -21,3 +21,6 @@ jobs:
           cp rego/L022-some.js upstream/src/lang/some.js
       - name: Run the leaf's examples
         run: node tools/rego-check.mjs upstream L022-some
+      - name: Show the compiled body
+        if: always()
+        run: node tools/rego-debug.mjs upstream

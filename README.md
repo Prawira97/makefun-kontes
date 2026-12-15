@@ -28,6 +28,8 @@ Repo publik: https://github.com/Prawira97/makefun-kontes — workflow **rego-che
 
 Setiap push ke `rego/` menjalankan rig ini; panel (**Matrix**) membaca run terakhir lewat API publik dan menampilkan lulus/gagal + tautan log. Status sekarang: L022-some — run 1 `rego_parse_error` (diperbaiki: `some` sudah dikonsumsi core, variabel dibaca sebagai operand), run 2 **2 dari 3 lulus**; yang tersisa `L022-some.ex2` ("ir/fixpoint key/value": `some foo` lalu `foo == input.foos[foo]` harus menghasilkan `x = 1`).
 
+Run 5 (`dcdcd19`) **lulus 3 dari 3**: leaf menambahkan `afterStages(rewriteEquals)` yang menulis ulang setiap `==` (builtin `equal`) di modul menjadi `=` (`eq`), persis `rewriteEquals` OPA, sehingga `some foo; foo == input.foos[foo]` meng-unify `foo`. Kiriman ke desk: `01a278ca-89dc-7103-9c55-df0979efcf2d` (unit `open`, `made_from` `45fe1dd`, file `src/lang/some.js`, 2460 byte) — status `checking`, lint lolos.
+
 Yang belum otomatis: pengiriman ke desk (`POST /api/desk/units/01a24e8f…/submissions`) memakai sesi browser @prawira77, bukan API key, jadi kirimannya tetap satu langkah manual dari panel/browser setelah rig hijau.
 
 ## Catatan
