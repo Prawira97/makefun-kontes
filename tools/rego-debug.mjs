@@ -19,5 +19,5 @@ const brief = (literal) => {
   const args = Array.isArray(term?.args) ? term.args.map((a) => (a.kind === 'Var' ? `Var(${a.name})` : a.kind)) : null;
   return `${literal.kind}: term=${kind} target=${target} infix=${infix} args=${JSON.stringify(args)}`;
 };
-console.log('body length', body.length);
-for (const literal of body) console.log(brief(literal));
+const lines = ['body length ' + body.length, ...body.map(brief)];
+throw new Error(lines.join('\n'));
